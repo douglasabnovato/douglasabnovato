@@ -80,17 +80,17 @@ export function frase(c) {
 // Dois formatos: a arte larga (800×240) e a estreita (480×280), para telas de até 600 px.
 // Em cada um, "livre" é a área do texto, onde o confete não entra.
 export const FORMATOS = {
-  larga: { w: 800, h: 240, livre: [30, 40, 700, 220] },
-  estreita: { w: 480, h: 280, livre: [20, 20, 470, 250] },
+  larga: { w: 800, h: 240, livre: [30, 28, 700, 220], pecas: 30 },
+  estreita: { w: 480, h: 280, livre: [20, 20, 470, 250], pecas: 15 },
 };
 
 // Confete em posições fixas (gerador pseudoaleatório com semente), para a arte ser igual a cada execução
 export function confete(cores, formato = "larga") {
-  const { w, h, livre: [x0, y0, x1, y1] } = FORMATOS[formato];
+  const { w, h, livre: [x0, y0, x1, y1], pecas: maximo } = FORMATOS[formato];
   let s = 2015;
   const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
   const pecas = [];
-  for (let i = 0; i < 600 && pecas.length < 30; i++) {
+  for (let i = 0; i < 600 && pecas.length < maximo; i++) {
     const x = Math.round(10 + r() * (w - 20)), y = Math.round(8 + r() * (h - 16));
     const cor = cores[i % cores.length], ang = Math.round(r() * 180), tam = r();
     if (x > x0 && x < x1 && y > y0 && y < y1) continue; // não cobre o número nem o texto
