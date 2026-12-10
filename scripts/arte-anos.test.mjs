@@ -1,6 +1,10 @@
 // Testes da arte dos anos de GitHub (node --test, sem dependências), com datas simuladas.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { calcular, lerData, svg, frase, CORES, FUNDO, contraste, corDoAno, hojeEmBrasilia, confete, FORMATOS } from "./arte-anos.mjs";
 
 const em = (s) => calcular(lerData(s));
@@ -93,11 +97,59 @@ test("versão estreita (480×280): mesma frase, texto de 20 px ou mais", () => {
   assert.throws(() => svg(lerData("2026-12-10"), "quadrada"), /formato inválido/);
 });
 
-test("o confete não entra na área do texto, nos 2 formatos", () => {
-  for (const [nome, { livre: [x0, y0, x1, y1] }] of Object.entries(FORMATOS)) {
-    const pecas = [...confete(["#fff"], nome).matchAll(/(?:cx|x)="(\d+)" (?:cy|y)="(\d+)"/g)].map((m) => [+m[1], +m[2]]);
-    assert.ok(pecas.length >= 20, `${nome}: só ${pecas.length} peças`);
-    for (const [x, y] of pecas) assert.ok(!(x > x0 && x < x1 && y > y0 && y < y1), `${nome}: peça em ${x},${y}`);
+// Caixas dos textos medidas no SVG (com folga), independentes da área livre do gerador:
+// se o filtro do confete mudar ou sumir, este teste acusa.
+const TEXTO = {
+  larga: [[36, 36, 340, 62], [32, 68, 430, 156], [36, 168, 680, 198]],
+  estreita: [[28, 32, 330, 60], [24, 68, 420, 154], [28, 172, 400, 202], [28, 212, 300, 240]],
+};
+
+test("o confete do aniversário não cobre nenhum texto, nos 2 formatos", () => {
+  for (const formato of ["larga", "estreita"]) {
+    const s = svg(lerData("2027-09-11"), formato);
+    const pecas = [...s.matchAll(/<(?:circle|rect) (?:cx|x)="(\d+)" (?:cy|y)="(\d+)"[^>]*fill="#(?!0d1117|30363d)/g)].map((m) => [+m[1], +m[2]]);
+    assert.ok(pecas.length >= 10, `${formato}: só ${pecas.length} peças`);
+    for (const [x, y] of pecas)
+      for (const [x0, y0, x1, y1] of TEXTO[formato]) assert.ok(!(x >= x0 && x <= x1 && y >= y0 && y <= y1), `${formato}: peça em ${x},${y}`);
   }
-  assert.ok(FORMATOS.larga.livre[2] >= 680); // cobre o "dias no total" do aniversário
+  assert.ok(confete(["#fff"], "estreita").split("<").length - 1 <= 15); // a estreita leva no máximo 15 peças
+  assert.ok(FORMATOS.larga.livre[2] >= 680 && FORMATOS.larga.livre[1] <= 28);
+});
+
+test("todo aniversário é dourado (12, 13 e 30 anos), e o dia seguinte tem a cor do ano", () => {
+  for (const [d, anos] of [["2027-09-11", 12], ["2028-09-11", 13], ["2045-09-11", 30]]) {
+    const c = em(d);
+    assert.deepEqual([c.anos, c.aniversario, c.cor], [anos, true, CORES[12]]);
+  }
+  assert.deepEqual(em("2028-09-12").cor, CORES[13]);
+  assert.deepEqual(em("2045-09-12").cor, corDoAno(30));
+});
+
+test("barra e contagem regressiva", () => {
+  const larga = svg(lerData("2026-12-10")), estreita = svg(lerData("2026-12-10"), "estreita");
+  assert.match(larga, />275 dias para os 12 anos</);
+  assert.match(larga, /<rect x="480" y="190" width="69" height="8"/); // 90 de 365 dias em 280 px
+  assert.match(estreita, /<rect x="32" y="242" width="103" height="8"/); // 90 de 365 dias em 416 px
+  assert.match(svg(lerData("2027-09-10")), />1 dia para os 12 anos</);
+  assert.match(svg(lerData("2027-09-12")), /<rect x="480" y="190" width="8" height="8"/); // largura mínima visível
+  assert.doesNotMatch(svg(lerData("2027-09-11")), /para os \d+ anos/); // o aniversário não tem barra
+});
+
+test("contraste: a fórmula bate com valores conhecidos da WCAG", () => {
+  assert.equal(contraste("#ffffff", "#000000").toFixed(1), "21.0");
+  assert.equal(contraste("#767676", "#ffffff").toFixed(2), "4.54");
+  assert.equal(contraste("#ffffff", "#ffffff"), 1);
+});
+
+test("CLI: --pasta grava os 2 formatos, --estreita e --data funcionam, e data ruim sai com erro", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "arte-"));
+  const cli = (...a) => spawnSync(process.execPath, ["scripts/arte-anos.mjs", ...a], { encoding: "utf8" });
+  assert.equal(cli("--data", "2026-12-10", "--pasta", dir).status, 0);
+  assert.equal(fs.readFileSync(path.join(dir, "arte-anos-github.svg"), "utf8"), svg(lerData("2026-12-10")));
+  assert.equal(fs.readFileSync(path.join(dir, "arte-anos-github-estreita.svg"), "utf8"), svg(lerData("2026-12-10"), "estreita"));
+  assert.equal(cli("--data", "2027-09-11", "--estreita").stdout, svg(lerData("2027-09-11"), "estreita"));
+  const ruim = cli("--data", "2027-02-29");
+  assert.notEqual(ruim.status, 0);
+  assert.match(ruim.stderr, /inexistente/);
+  fs.rmSync(dir, { recursive: true, force: true });
 });

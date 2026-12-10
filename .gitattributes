@@ -1,0 +1,2 @@
+# Os SVG da arte saem do gerador com LF; o checkout no Windows mantém LF, para comparar byte a byte.
+docs/arte/*.svg text eol=lf

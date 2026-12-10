@@ -111,3 +111,18 @@ for (const [tema, arquivo] of [['light', `${ANIMACAO}.svg`], ['dark', `${ANIMACA
     });
   });
 }
+
+// A arte dos anos fica logo abaixo da headline, antes do portfólio. Com <picture>, a API não a embrulha num link:
+// se isso mudar, o 1º link do perfil deixaria de ser o portfólio, e este teste acusa antes dos 2 de cima.
+test('a arte dos anos vem antes do portfólio, fora de link, com a versão estreita no <picture>', async ({ page }) => {
+  await abrirPerfil(page);
+  const arte = page.getByAltText(/^Arte dos anos de GitHub/);
+  await expect(arte).toHaveCount(1);
+  expect(await arte.evaluate((img) => img.closest('a') === null)).toBe(true);
+  const antes = await arte.evaluate((img) => {
+    const portfolio = document.querySelector('main a[href]');
+    return Boolean(portfolio && img.compareDocumentPosition(portfolio) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(antes).toBe(true);
+  await expect(page.locator('main picture source[media="(max-width: 600px)"]')).toHaveAttribute('srcset', /\/output\/arte-anos-github-estreita\.svg$/);
+});

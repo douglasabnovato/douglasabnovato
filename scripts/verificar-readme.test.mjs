@@ -54,3 +54,10 @@ test("exige um único h1 e ignora # dentro de bloco de código", () => {
   assert.match(titulos("## A\n").join(), /primeiro título não é h1/);
   assert.deepEqual(titulos("# A\n```\n#### comentário\n```\n## B\n"), []);
 });
+
+test("a arte dos anos fica entre a headline e o portfólio, sem link em volta", () => {
+  const s = fs.readFileSync("README.md", "utf8");
+  const [headline, arte, portfolio] = ["\n## ", "<picture>", "**Portfólio:**"].map((p) => s.indexOf(p));
+  assert.ok(headline >= 0 && headline < arte && arte < portfolio, "ordem: headline, arte, portfólio");
+  assert.doesNotMatch(s.slice(headline, portfolio), /<a\b|\]\(/);
+});
