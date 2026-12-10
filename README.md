@@ -3,6 +3,9 @@
 ## Desenvolvedor Fullstack Sênior e Product Manager, focado em Produtos Digitais para ecossistemas que são pontes entre quem tem produtos e quem precisa de produtos.
 
 **Portfólio:** [douglasabnovato-dev.vercel.app](https://douglasabnovato-dev.vercel.app)
+
+<img alt="Arte dos anos de GitHub: anos e dias de conta desde 11/09/2015, com celebração no aniversário de perfil" width="600" src="https://raw.githubusercontent.com/douglasabnovato/douglasabnovato/output/arte-anos-github.svg" />
+
 <div align="center">
 
 ## Escrevendo código:
