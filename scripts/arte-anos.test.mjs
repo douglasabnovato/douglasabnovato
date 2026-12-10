@@ -1,7 +1,7 @@
 // Testes da arte dos anos de GitHub (node --test, sem dependências), com datas simuladas.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calcular, lerData, svg, frase, CORES, FUNDO, contraste, corDoAno, hojeEmBrasilia } from "./arte-anos.mjs";
+import { calcular, lerData, svg, frase, CORES, FUNDO, contraste, corDoAno, hojeEmBrasilia, confete, FORMATOS } from "./arte-anos.mjs";
 
 const em = (s) => calcular(lerData(s));
 
@@ -78,4 +78,26 @@ test("o SVG é acessível e sem nada que o GitHub bloqueie", () => {
 test("hoje é contado em Brasília", () => {
   assert.deepEqual(hojeEmBrasilia(new Date("2027-09-11T02:00:00Z")), { ano: 2027, mes: 9, dia: 10 });
   assert.deepEqual(hojeEmBrasilia(new Date("2027-09-11T03:00:00Z")), { ano: 2027, mes: 9, dia: 11 });
+});
+
+test("versão estreita (480×280): mesma frase, texto de 20 px ou mais", () => {
+  for (const d of ["2026-12-10", "2027-09-11", "2027-09-12"]) {
+    const larga = svg(lerData(d)), estreita = svg(lerData(d), "estreita");
+    assert.match(estreita, /viewBox="0 0 480 280"/);
+    assert.equal(estreita.match(/<title id="t">([^<]+)/)[1], larga.match(/<title id="t">([^<]+)/)[1]);
+    const tamanhos = [...estreita.matchAll(/font-size="(\d+)"/g)].map((m) => +m[1]);
+    assert.ok(Math.min(...tamanhos) >= 20, `menor fonte: ${Math.min(...tamanhos)}`);
+    assert.doesNotMatch(estreita, /<script|<image|@import|href=|<foreignObject/);
+  }
+  assert.match(svg(lerData("2027-09-11"), "estreita"), /ANIVERSÁRIO DE PERFIL/);
+  assert.throws(() => svg(lerData("2026-12-10"), "quadrada"), /formato inválido/);
+});
+
+test("o confete não entra na área do texto, nos 2 formatos", () => {
+  for (const [nome, { livre: [x0, y0, x1, y1] }] of Object.entries(FORMATOS)) {
+    const pecas = [...confete(["#fff"], nome).matchAll(/(?:cx|x)="(\d+)" (?:cy|y)="(\d+)"/g)].map((m) => [+m[1], +m[2]]);
+    assert.ok(pecas.length >= 20, `${nome}: só ${pecas.length} peças`);
+    for (const [x, y] of pecas) assert.ok(!(x > x0 && x < x1 && y > y0 && y < y1), `${nome}: peça em ${x},${y}`);
+  }
+  assert.ok(FORMATOS.larga.livre[2] >= 680); // cobre o "dias no total" do aniversário
 });
