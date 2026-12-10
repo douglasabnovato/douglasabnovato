@@ -4,9 +4,9 @@
   <rect width="800" height="240" rx="16" fill="#0d1117"/>
   <rect x="0.5" y="0.5" width="799" height="239" rx="15.5" fill="none" stroke="#1b9aaa" stroke-opacity="0.6"/>
   <text x="36" y="128" font-family="'Segoe UI', -apple-system, Helvetica, Arial, sans-serif" font-size="96" font-weight="800" fill="url(#g)">11 anos</text>
-  <text x="40" y="168" font-family="'Segoe UI', -apple-system, Helvetica, Arial, sans-serif" font-size="26" fill="#79e0ee">e 90 dias de GitHub</text>
-  <text x="40" y="200" font-family="'Segoe UI', -apple-system, Helvetica, Arial, sans-serif" font-size="16" fill="#c9d1d9">desde 11/09/2015 · 4.108 dias no total</text>
+  <text x="40" y="166" font-family="'Segoe UI', -apple-system, Helvetica, Arial, sans-serif" font-size="30" fill="#79e0ee">e 90 dias de GitHub</text>
+  <text x="40" y="204" font-family="'Segoe UI', -apple-system, Helvetica, Arial, sans-serif" font-size="20" fill="#c9d1d9">desde 11/09/2015 · 4.108 dias no total</text>
   <rect x="480" y="190" width="280" height="8" rx="4" fill="#30363d"/>
   <rect x="480" y="190" width="69" height="8" rx="4" fill="#79e0ee"/>
-  <text x="760" y="178" font-family="'Segoe UI', -apple-system, Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" fill="#c9d1d9">275 dias para os 12 anos</text>
+  <text x="760" y="176" font-family="'Segoe UI', -apple-system, Helvetica, Arial, sans-serif" font-size="18" text-anchor="end" fill="#c9d1d9">275 dias para os 12 anos</text>
 </svg>

@@ -104,15 +104,15 @@ export function svg(d) {
   const largura = Math.round((c.dias / c.doAno) * 280);
   const corpo = c.aniversario
     ? `${confete([DOURADO[0], CORES[13][0], CORES[14][0], CORES[1][0]])}
-  <text x="40" y="58" ${fonte} font-size="16" font-weight="700" letter-spacing="3" fill="${clara}">ANIVERSÁRIO DE PERFIL</text>
+  <text x="40" y="58" ${fonte} font-size="20" font-weight="700" letter-spacing="3" fill="${clara}">ANIVERSÁRIO DE PERFIL</text>
   <text x="36" y="150" ${fonte} font-size="96" font-weight="800" fill="url(#g)">${numero}</text>
-  <text x="40" y="190" ${fonte} font-size="22" fill="#e6edf3">de GitHub, desde 11/09/2015 · ${mil(c.total)} dias no total</text>`
+  <text x="40" y="190" ${fonte} font-size="24" fill="#e6edf3">de GitHub, desde 11/09/2015 · ${mil(c.total)} dias no total</text>`
     : `<text x="36" y="128" ${fonte} font-size="96" font-weight="800" fill="url(#g)">${c.anos === 0 ? "" : numero}</text>
-  <text x="40" y="168" ${fonte} font-size="26" fill="${clara}">${c.anos === 0 ? "" : "e "}${plural(c.dias, "dia", "dias")} de GitHub</text>
-  <text x="40" y="200" ${fonte} font-size="16" fill="#c9d1d9">desde 11/09/2015 · ${mil(c.total)} dias no total</text>
+  <text x="40" y="166" ${fonte} font-size="30" fill="${clara}">${c.anos === 0 ? "" : "e "}${plural(c.dias, "dia", "dias")} de GitHub</text>
+  <text x="40" y="204" ${fonte} font-size="20" fill="#c9d1d9">desde 11/09/2015 · ${mil(c.total)} dias no total</text>
   <rect x="480" y="190" width="280" height="8" rx="4" fill="#30363d"/>
   <rect x="480" y="190" width="${Math.max(largura, 8)}" height="8" rx="4" fill="${clara}"/>
-  <text x="760" y="178" ${fonte} font-size="14" text-anchor="end" fill="#c9d1d9">${plural(c.doAno - c.dias, "dia", "dias")} para os ${c.anos + 1} anos</text>`;
+  <text x="760" y="176" ${fonte} font-size="18" text-anchor="end" fill="#c9d1d9">${plural(c.doAno - c.dias, "dia", "dias")} para os ${c.anos + 1} anos</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="240" viewBox="0 0 800 240" role="img" aria-labelledby="t">
   <title id="t">${esc(titulo)}</title>
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${clara}"/><stop offset="1" stop-color="${forte}"/></linearGradient></defs>
