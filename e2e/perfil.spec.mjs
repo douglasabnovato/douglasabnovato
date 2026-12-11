@@ -116,7 +116,7 @@ for (const [tema, arquivo] of [['light', `${ANIMACAO}.svg`], ['dark', `${ANIMACA
 // se isso mudar, o 1º link do perfil deixaria de ser o portfólio, e este teste acusa antes dos 2 de cima.
 test('a arte dos anos vem antes do portfólio, fora de link, com a versão estreita no <picture>', async ({ page }) => {
   await abrirPerfil(page);
-  const arte = page.getByAltText(/^Arte dos anos de GitHub/);
+  const arte = page.getByAltText('Anos de GitHub, desde 11/09/2015', { exact: true });
   await expect(arte).toHaveCount(1);
   expect(await arte.evaluate((img) => img.closest('a') === null)).toBe(true);
   const antes = await arte.evaluate((img) => {

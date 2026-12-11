@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/douglasabnovato/douglasabnovato/output/arte-anos-github-estreita.svg" />
-  <img alt="Arte dos anos de GitHub: anos e dias de conta desde 11/09/2015, com celebração no aniversário de perfil" width="600" src="https://raw.githubusercontent.com/douglasabnovato/douglasabnovato/output/arte-anos-github.svg" />
+  <img alt="Anos de GitHub, desde 11/09/2015" width="600" src="https://raw.githubusercontent.com/douglasabnovato/douglasabnovato/output/arte-anos-github.svg" />
 </picture>
 
 **Portfólio:** [douglasabnovato-dev.vercel.app](https://douglasabnovato-dev.vercel.app)
