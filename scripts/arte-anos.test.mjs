@@ -104,13 +104,28 @@ const TEXTO = {
   estreita: [[28, 32, 330, 60], [24, 68, 420, 154], [28, 172, 400, 202], [28, 212, 300, 240]],
 };
 
+// Caixa de cada peça como ela aparece: o círculo pelo raio, e o retângulo pelos 4 cantos depois do rotate.
+// Não basta o ponto de ancoragem: uma peça de até 9 px, girada a partir de fora, pode entrar no texto.
+function caixasDoConfete(s) {
+  const caixas = [];
+  for (const [, cx, cy, r] of s.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#(?!0d1117|30363d)/g))
+    caixas.push([+cx - +r, +cy - +r, +cx + +r, +cy + +r]);
+  for (const [, x, y, w, h, ang] of s.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="1" fill="#(?!0d1117|30363d)[^"]*" transform="rotate\(([\d.]+) /g)) {
+    const t = (+ang * Math.PI) / 180, c = Math.cos(t), sn = Math.sin(t);
+    const cantos = [[0, 0], [+w, 0], [0, +h], [+w, +h]].map(([dx, dy]) => [+x + dx * c - dy * sn, +y + dx * sn + dy * c]);
+    caixas.push([Math.min(...cantos.map((p) => p[0])), Math.min(...cantos.map((p) => p[1])), Math.max(...cantos.map((p) => p[0])), Math.max(...cantos.map((p) => p[1]))]);
+  }
+  return caixas;
+}
+
 test("o confete do aniversário não cobre nenhum texto, nos 2 formatos", () => {
   for (const formato of ["larga", "estreita"]) {
     const s = svg(lerData("2027-09-11"), formato);
-    const pecas = [...s.matchAll(/<(?:circle|rect) (?:cx|x)="(\d+)" (?:cy|y)="(\d+)"[^>]*fill="#(?!0d1117|30363d)/g)].map((m) => [+m[1], +m[2]]);
-    assert.ok(pecas.length >= 10, `${formato}: só ${pecas.length} peças`);
-    for (const [x, y] of pecas)
-      for (const [x0, y0, x1, y1] of TEXTO[formato]) assert.ok(!(x >= x0 && x <= x1 && y >= y0 && y <= y1), `${formato}: peça em ${x},${y}`);
+    const pecas = caixasDoConfete(s);
+    assert.equal(pecas.length, FORMATOS[formato].pecas, `${formato}: a caixa de cada peça foi lida`);
+    for (const [px0, py0, px1, py1] of pecas)
+      for (const [x0, y0, x1, y1] of TEXTO[formato])
+        assert.ok(px1 < x0 || px0 > x1 || py1 < y0 || py0 > y1, `${formato}: peça ${[px0, py0, px1, py1].map(Math.round)} cobre o texto ${[x0, y0, x1, y1]}`);
   }
   assert.ok(confete(["#fff"], "estreita").split("<").length - 1 <= 15); // a estreita leva no máximo 15 peças
   assert.ok(FORMATOS.larga.livre[2] >= 680 && FORMATOS.larga.livre[1] <= 28);
